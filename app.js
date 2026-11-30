@@ -137,6 +137,9 @@ const BDAY_PHRASES = [
   'Cada año suma una historia nueva. ¡Que la de este año sea inolvidable!',
   'Eres parte de lo que hace especial a este equipo. ¡Felicidades!'
 ];
+const starPts = (cx, cy, r) => { let p = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .382 : r; p += (cx + rr * Math.cos(a)).toFixed(1) + ',' + (cy + rr * Math.sin(a)).toFixed(1) + ' '; } return p.trim(); };
+const flagUS = () => { const sh = 100 / 13; let s = '<svg class="usflag" viewBox="0 0 190 100" aria-hidden="true">'; for (let i = 0; i < 13; i++) s += `<rect y="${(i * sh).toFixed(2)}" width="190" height="${(sh + .05).toFixed(2)}" fill="${i % 2 ? '#F5F8F7' : '#B22234'}"/>`; s += `<rect width="76" height="${(sh * 7).toFixed(2)}" fill="#3C3B6E"/>`; for (let r = 0; r < 9; r++) { const n = r % 2 ? 5 : 6; for (let c = 0; c < n; c++) { const x = r % 2 ? 12.6 + c * 12.6 : 6.3 + c * 12.6; s += `<polygon points="${starPts(x, 4.2 + r * 5.6, 2.5)}" fill="#F5F8F7"/>`; } } return s + '</svg>'; };
+const fiestaCard = name => `<div class="fiesta"><div class="flagwrap">${flagUS()}</div><div class="fiesta-t"><b>¡Prepara las maletas, ${esc(name)}!</b><span>La familia Pelican está feliz de verte cumplir este sueño.</span></div></div>`;
 const isBday = (e, date) => !!(e && e.bday && e.bday === String(date).slice(5));
 const bdayCard = date => `<div class="quote bdcard"><div class="eb">🎂 ¡Feliz cumpleaños!</div><p>“${esc(BDAY_PHRASES[R.dayNum(date) % BDAY_PHRASES.length])}”</p><cite>— Tu equipo Pelican</cite></div>`;
 function garlandHTML() {
@@ -189,7 +192,7 @@ function home() {
   const tiles = team.map(({ e, st }) => {
     const inM = st.today.in, late = inM && inM.late;
     let label = '', cls = 's-' + st.status;
-    if (st.status === 'pending') { const xe = R.extraDay(d, CTX, e), sd = R.schedFor(e, d) || (xe ? [xe.from, xe.to] : null), pg = (S.outs[d + '|' + e.id] || []).filter(o => o.est === 'aprobado' && !o.back && sd && R.toMin(o.from) <= R.toMin(sd[0])).pop(); label = e.boss ? 'Dirección' : pg ? 'Permiso hasta ' + pg.to : R.holidayOpen(d, CTX, e) ? 'Feriado · opcional' : R.openDay(e, d) ? 'Fuera de base · llega libre' : 'Entra ' + (sd ? sd[0] : ''); }
+    if (st.status === 'pending') { const xe = R.extraDay(d, CTX, e), sd = R.schedFor(e, d) || (xe ? [xe.from, xe.to] : null), pg = (S.outs[d + '|' + e.id] || []).filter(o => o.est === 'aprobado' && !o.back && sd && R.toMin(o.from) <= R.toMin(sd[0])).pop(); label = e.boss ? 'Dirección' : pg ? 'Permiso hasta ' + pg.to : R.fiesta(e, d) ? 'Cita consular · llega libre' : R.holidayOpen(d, CTX, e) ? 'Feriado · opcional' : R.openDay(e, d) ? 'Fuera de base · llega libre' : 'Entra ' + (sd ? sd[0] : ''); }
     else if (st.status === 'working') { label = late ? `Tarde · ${R.hm(inM.ts)}` : `✓ ${R.hm(inM.ts)}`; if (late) cls = 's-late'; }
     else if (st.status === 'lunch') label = 'En almuerzo';
     else if (st.status === 'done') label = 'Salió ' + R.hm(st.today.out.ts);
@@ -200,7 +203,7 @@ function home() {
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v28</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v29</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -512,10 +515,11 @@ async function send() {
 /* ---------------- Resultados ---------------- */
 function statCards(items) { return `<div class="stats">${items.map(([v, l, ic]) => `<div class="stat"><b>${ic ? `<svg><use href="#${ic}"/></svg>` : ''}${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>`; }
 function result(m, before) {
-  const e = S.flow.emp, st = stats(e), first = e.boss ? window.Daily.nick(m.date) : e.name, hm = R.hm(m.ts), bday = isBday(e, m.date); let hero = '', pose = 'thumbs', extraHTML = '', eb = '', msg = '', late = false, com = null;
+  const e = S.flow.emp, st = stats(e), first = e.boss ? window.Daily.nick(m.date) : e.name, hm = R.hm(m.ts), bday = isBday(e, m.date), fst = m.type === 'in' && R.fiesta(e, m.date); let hero = '', pose = 'thumbs', extraHTML = '', eb = '', msg = '', late = false, com = null;
   if (m.type === 'in') {
     late = !!m.late;
-    if (m.extra && m.late) { const b = Math.ceil(m.lateMin / 60); late = true; eb = 'Jornada especial con retraso'; pose = 'think'; hero = stkWords('Llegaste a las ' + hm, ''); msg = `Multa de $${m.fine} (${b} ${b === 1 ? 'hora o fracción' : 'horas o fracción'} de retraso). Tu jornada cuenta como horas extra.`; }
+    if (fst) { late = false; eb = 'Cita consular'; pose = 'cheer'; hero = stkWords('¡Felicidades!', '') + ' ' + stkWords('¡Te vas a Estados Unidos!', 'g'); msg = 'La familia Pelican te felicita.'; }
+    else if (m.extra && m.late) { const b = Math.ceil(m.lateMin / 60); late = true; eb = 'Jornada especial con retraso'; pose = 'think'; hero = stkWords('Llegaste a las ' + hm, ''); msg = `Multa de $${m.fine} (${b} ${b === 1 ? 'hora o fracción' : 'horas o fracción'} de retraso). Tu jornada cuenta como horas extra.`; }
     else if (m.extra) { eb = m.holiday ? 'Feriado' : 'Jornada especial'; hero = stkWords('¡Gracias por venir,', '') + ' ' + stkWords(first + '!', 'g'); msg = m.holiday ? 'Hoy es feriado: sin atrasos ni multas. Entras y sales a la hora que quieras, y tus horas cuentan.' : 'Llegaste a tiempo. Tu jornada de hoy cuenta como horas extra.'; pose = 'cheer'; }
     else if (m.first) { eb = 'Primer día'; hero = stkWords('¡Bienvenido/a,', '') + ' ' + stkWords(first + '!', 'g'); msg = 'Hoy es tu primer día: tu hora de entrada queda registrada y no lleva multa. Desde mañana empieza tu racha.'; pose = 'cheer'; }
     else if (late) { const b = Math.ceil(m.lateMin / 60); eb = 'Entrada con retraso'; pose = 'think'; hero = stkWords('Llegaste a las ' + hm, '');
@@ -529,7 +533,7 @@ function result(m, before) {
     const newM = st.medals.filter(k => !before.includes(k)); if (newM.length) pose = 'cheer';
     com = late && !m.extra && !m.first && !e.boss && m.fine > 0 ? comodinOf(e) : null;
     const rk = st.rank, fl = [];
-    extraHTML = (bday ? bdayCard(m.date) : quoteHTML()) + (m.extra || e.boss || m.first ? '' : `${statCards([[String(st.streak), 'Racha (días)', 'i-flame'], ['+' + m.pts, 'Puntos de hoy'], [String(st.monthPts), 'Puntos del mes']])}
+    extraHTML = (fst ? fiestaCard(first) : bday ? bdayCard(m.date) : quoteHTML()) + (m.extra || e.boss || m.first ? '' : `${statCards([[String(st.streak), 'Racha (días)', 'i-flame'], ['+' + m.pts, 'Puntos de hoy'], [String(st.monthPts), 'Puntos del mes']])}
       <div class="panel"><div class="rk"><span>${esc(rk.name)}${rk.prize ? ` · ${esc(rk.prize)}` : ''}</span><span>${rk.next ? `${rk.next.need} pts para ${esc(rk.next.name)}` : '¡Rango máximo!'}</span></div><div class="bar2"><i id="bar"></i></div></div>
       <div class="duo"><div class="panel"><h3>Tu semana</h3><div class="week">${st.week.map(d => `<div class="day ${d.s}">${d.d}<svg>${d.s === 'ok' ? '<use href="#i-check"/>' : d.s === 'late' ? '<use href="#i-clock"/>' : d.s === 'today' ? '<use href="#i-sun"/>' : ''}</svg></div>`).join('')}</div></div>
       <div class="panel"><h3>Medallas</h3><div class="medals">${Object.keys(MEDALS).map(k => `<div class="medal ${st.medals.includes(k) ? 'got' : ''} ${newM.includes(k) ? 'new' : ''}"><svg><use href="#${MEDALS[k][1]}"/></svg>${MEDALS[k][0]}</div>`).join('')}</div></div></div>`);
@@ -554,15 +558,15 @@ function result(m, before) {
   $('#done').onclick = home; go('s-res');
   if (com) $('#usecom').onclick = () => useComodin(m, com);
   if (S.barPct != null && $('#bar')) { const p = S.barPct; setTimeout(() => { $('#bar').style.width = p + '%'; }, 80); }
-  if (bday) confetti(true); else if (m.type === 'in' && !late && !m.extra && (stats(e).medals.length > before.length || pose === 'cheer')) confetti(); else if (m.type === 'in' && !late) confetti();
-  S.barPct = null; autoHome();
+  if (fst) confetti(true, true); else if (bday) confetti(true); else if (m.type === 'in' && !late && !m.extra && (stats(e).medals.length > before.length || pose === 'cheer')) confetti(); else if (m.type === 'in' && !late) confetti();
+  S.barPct = null; autoHome(fst ? 45000 : 0);
 }
-let rt; function autoHome() { clearTimeout(rt); rt = setTimeout(home, 22000); }
+let rt; function autoHome(ms) { clearTimeout(rt); rt = setTimeout(home, ms || 22000); }
 
-function confetti(party) {
+function confetti(party, usa) {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   const c = $('#confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
-  const cols = ['#8DD3A2', '#9BDAAE', '#C9EAD3', '#6FB7DA', '#F5F8F7'].concat(party ? ['#E8C766', '#E8C766', '#F2DC9B'] : []);
+  const cols = usa ? ['#B22234', '#F5F8F7', '#3C3B6E', '#E8C766', '#6FB7DA'] : ['#8DD3A2', '#9BDAAE', '#C9EAD3', '#6FB7DA', '#F5F8F7'].concat(party ? ['#E8C766', '#E8C766', '#F2DC9B'] : []);
   const ps = Array.from({ length: party ? 220 : 120 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, w: 6 + Math.random() * 7, h: 10 + Math.random() * 8, vy: 2 + Math.random() * 4, vx: -1.5 + Math.random() * 3, r: Math.random() * 6, vr: -.2 + Math.random() * .4, c: cols[Math.floor(Math.random() * cols.length)] }));
   let n = 0; (function t() { x.clearRect(0, 0, c.width, c.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.r += p.vr; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); }); if (++n < (party ? 420 : 240)) requestAnimationFrame(t); else x.clearRect(0, 0, c.width, c.height); })();
 }
