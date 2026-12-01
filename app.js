@@ -203,7 +203,7 @@ function home() {
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v30</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v31</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -311,6 +311,29 @@ async function useComodin(m, com) {
   }
 }
 
+/* Comodín sobre una multa anterior (no solo el día que llegas tarde) */
+const pastFines = e => S.marks.filter(m => m.emp === e.id && m.type === 'in' && m.fine > 0 && m.synced && !m.comodin && !m.paid).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+function comodinPast(e) {
+  const com = comodinOf(e), fines = pastFines(e);
+  if (!com || !fines.length) return rankScreen();
+  askPin({ id: e.id, name: e.name, title: 'Confirma con tu PIN para usar tu comodín', onOk: () => modal({ title: '¿Qué multa perdonamos?', text: 'Elige una. El comodín se usa una sola vez.', pose: 'think',
+    buttons: fines.map(m => ({ label: `${m.date} · $${m.fine}`, cls: 'blue', fn: () => applyComodinPast(e, com, m) })).concat([{ label: 'Cancelar', cls: 'ghost', fn: rankScreen }]) }) });
+}
+async function applyComodinPast(e, com, m) {
+  try {
+    if (!DEMO) {
+      if (!navigator.onLine) throw new Error('offline');
+      const r = await api({ action: 'comodin_usar', t: localStorage.getItem('pel_dev') || '', p: { id: com.id, emp: e.id, date: m.date } });
+      if (!r.ok) {
+        if (r.error === 'sinmulta') { m.fine = 0; await dbPut(m); modal({ title: 'Esa multa ya está en $0', text: 'Ya estaba perdonada. Tu comodín sigue disponible.', pose: 'cheer', buttons: [{ label: 'Listo', cls: 'blue', fn: rankScreen }] }); return; }
+        throw new Error(r.error);
+      }
+    }
+    const fine = m.fine; m.fine = 0; m.comodin = true; await dbPut(m); com.est = 'usado'; S.porCobrar = Math.max(0, (S.porCobrar || 0) - fine);
+    modal({ title: 'Comodín usado', text: `Tu multa de $${fine} del ${m.date} fue perdonada. Administración recibió el aviso.`, pose: 'cheer', buttons: [{ label: 'Listo', cls: 'blue', fn: rankScreen }] });
+  } catch (x) { modal({ title: 'No se pudo aplicar', text: 'Necesitas internet. Inténtalo otra vez en unos minutos.', pose: 'think', buttons: [{ label: 'Entendido', cls: 'ghost', fn: rankScreen }] }); }
+}
+
 /* ---------------- Rangos y premios del mes ---------------- */
 function rankScreen() {
   const rows = TEAM.filter(e => !e.boss).map(e => ({ e, st: stats(e) })).sort((a, b) => b.st.rank.index - a.st.rank.index || b.st.monthPts - a.st.monthPts);
@@ -319,7 +342,7 @@ function rankScreen() {
     return `<div class="panel" style="margin-bottom:10px"><div class="rk"><span>${esc(e.name)} · ${esc(rk.name)}</span><span>${st.monthPts} pts este mes</span></div>
       <div class="bar2"><i style="width:${Math.round(rk.progress * 100)}%"></i></div>
       <p style="margin:8px 0 0;font-size:14px;font-weight:600;color:var(--g3)">${rk.next ? `Te faltan <b>${rk.next.need} pts</b> para ${esc(rk.next.name)}${rk.next.prize ? ' · premio: ' + esc(rk.next.prize) : ''}` : '¡Rango máximo!'}</p>
-      ${comodinOf(e) ? `<p style="margin:8px 0 0;font-weight:800;color:#E8C766">${coinSVG} Tienes un comodín: úsalo cuando llegues tarde</p>` : ''}
+      ${comodinOf(e) ? `<p style="margin:8px 0 0;font-weight:800;color:#E8C766">${coinSVG} Tienes un comodín: úsalo cuando llegues tarde${pastFines(e).length ? ' o en una multa anterior' : ''}</p>${pastFines(e).length ? `<button class="btn blue" data-com="${esc(e.id)}" type="button" style="margin-top:8px">Usar mi comodín en una multa anterior</button>` : ''}` : ''}
       ${(() => { const p = premioOf(e); return p ? (p.est === 'ganado' ? `<div style="margin-top:10px"><b>Ganaste: ${esc(p.premio)}</b> (${esc(p.mes)}) · reclámalo antes del ${esc(p.vence)}<br><button class="btn blue" data-claim="${esc(e.id)}" type="button" style="margin-top:8px">Reclamar mi premio</button></div>` : `<p style="margin:10px 0 0;font-weight:800;color:var(--g1)">Premio reclamado: ${esc(p.premio)} · pendiente de entrega</p>`) : ''; })()}</div>`; }).join('');
   $('#s-rank').innerHTML = `<div class="top"><div class="logo"><img src="assets/logo.png" alt=""></div><span class="office">${OFFICE}</span></div>
     <div style="max-width:760px;width:100%;margin:0 auto;padding:8px 20px 28px">
@@ -328,6 +351,7 @@ function rankScreen() {
       ${list}
       <div style="text-align:center"><button class="btn ghost" id="rkback" type="button">Volver</button></div></div>`;
   document.querySelectorAll('[data-claim]').forEach(b => b.onclick = () => { const e = TEAM.find(x => x.id === b.dataset.claim); claimPremio(premioOf(e), e); });
+  document.querySelectorAll('[data-com]').forEach(b => b.onclick = () => comodinPast(TEAM.find(x => x.id === b.dataset.com)));
   $('#rkback').onclick = home; go('s-rank');
 }
 
