@@ -142,8 +142,8 @@ const flagUS = () => { const sh = 100 / 13; let s = '<svg class="usflag" viewBox
 const fiestaCard = name => `<div class="fiesta"><div class="flagwrap">${flagUS()}</div><div class="fiesta-t"><b>¡Prepara las maletas, ${esc(name)}!</b><span>La familia Pelican está feliz de verte cumplir este sueño.</span></div></div>`;
 const isBday = (e, date) => !!(e && e.bday && e.bday === String(date).slice(5));
 const bdayCard = date => `<div class="quote bdcard"><div class="eb">🎂 ¡Feliz cumpleaños!</div><p>“${esc(BDAY_PHRASES[R.dayNum(date) % BDAY_PHRASES.length])}”</p><cite>— Tu equipo Pelican</cite></div>`;
-function garlandHTML() {
-  const L = 'FELICIDADES'.split(''), W = 440, y0 = -8, sag = 34, cols = ['#6FB7DA', '#8DD3A2', '#E8C766'];
+function garlandHTML(word, colors) {
+  const L = (word || 'FELICIDADES').split(''), W = 440, y0 = -8, sag = 34, cols = colors || ['#6FB7DA', '#8DD3A2', '#E8C766'];
   const bz = (t, a, b, c) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * c;
   const flags = L.map((ch, i) => {
     const t = .05 + i * (.9 / (L.length - 1)), x = bz(t, 0, W / 2, W), y = bz(t, y0, y0 + sag * 2, y0);
@@ -192,7 +192,7 @@ function home() {
   const tiles = team.map(({ e, st }) => {
     const inM = st.today.in, late = inM && inM.late;
     let label = '', cls = 's-' + st.status;
-    if (st.status === 'pending') { const xe = R.extraDay(d, CTX, e), sd = R.schedFor(e, d) || (xe ? [xe.from, xe.to] : null), pg = (S.outs[d + '|' + e.id] || []).filter(o => o.est === 'aprobado' && !o.back && sd && R.toMin(o.from) <= R.toMin(sd[0])).pop(); label = e.boss ? 'Dirección' : pg ? 'Permiso hasta ' + pg.to : R.fiesta(e, d) ? 'Cita consular · llega libre' : R.holidayOpen(d, CTX, e) ? 'Feriado · opcional' : R.openDay(e, d) ? 'Fuera de base · llega libre' : 'Entra ' + (sd ? sd[0] : ''); }
+    if (st.status === 'pending') { const xe = R.extraDay(d, CTX, e), sd = R.schedFor(e, d) || (xe ? [xe.from, xe.to] : null), pg = (S.outs[d + '|' + e.id] || []).filter(o => o.est === 'aprobado' && !o.back && sd && R.toMin(o.from) <= R.toMin(sd[0])).pop(); label = e.boss ? 'Dirección' : pg ? 'Permiso hasta ' + pg.to : R.fiesta(e, d) ? 'Cita consular · llega libre' : R.openDay(e, d) && R.quitoDay(d) ? 'Viva Quito · llega libre' : R.holidayOpen(d, CTX, e) ? 'Feriado · opcional' : R.openDay(e, d) ? 'Fuera de base · llega libre' : 'Entra ' + (sd ? sd[0] : ''); }
     else if (st.status === 'working') { label = late ? `Tarde · ${R.hm(inM.ts)}` : `✓ ${R.hm(inM.ts)}`; if (late) cls = 's-late'; }
     else if (st.status === 'lunch') label = 'En almuerzo';
     else if (st.status === 'done') label = 'Salió ' + R.hm(st.today.out.ts);
@@ -203,7 +203,7 @@ function home() {
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v31</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v32</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -216,6 +216,7 @@ function home() {
       <h2 class="h2">¿Quién <em>llegó</em>? Toca tu nombre</h2>
       <div class="lunches" id="lunches"></div>
       <div class="grid">${tiles}</div>
+      ${R.quitoDay(d) ? quitoBanner() : ''}
     </div>
     <div class="col col-r">
       <div class="panel top3"><h3>Top de la semana</h3>${top.length ? `<ol>${top.map((x, i) => `<li><span>${i + 1}. ${esc(x.e.name)}</span><span>${x.st.weekPts} pts</span></li>`).join('')}</ol>` : '<div class="empty">Aún sin puntos esta semana</div>'}</div>
@@ -334,6 +335,36 @@ async function applyComodinPast(e, com, m) {
   } catch (x) { modal({ title: 'No se pudo aplicar', text: 'Necesitas internet. Inténtalo otra vez en unos minutos.', pose: 'think', buttons: [{ label: 'Entendido', cls: 'ghost', fn: rankScreen }] }); }
 }
 
+/* ---------------- Fiestas de Quito: pantalla festiva de todo el dia ---------------- */
+function quitoSVG() {
+  const houses = [];
+  const xs = [196, 226, 258, 292, 352, 388, 418, 520, 552, 586, 616];
+  xs.forEach((x, i) => { const w = 28 + (i % 3) * 3, h = 34 + ((i * 7) % 5) * 6, y = 200 - h;
+    houses.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${i % 2 ? '#2A3F5E' : '#23364F'}"/><path d="M${x - 3} ${y} L${x + w / 2} ${y - 11} L${x + w + 3} ${y}Z" fill="#B4524A"/><rect x="${x + 6}" y="${y + 9}" width="5" height="7" rx="1" fill="#EBC77A" opacity=".9"/><rect x="${x + w - 11}" y="${y + 9}" width="5" height="7" rx="1" fill="#EBC77A" opacity=".7"/>`); });
+  const stars = [[40, 24], [96, 46], [180, 18], [260, 40], [380, 20], [560, 30], [610, 56], [330, 60]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.2 : 1.8}" fill="#fff" opacity=".7" class="qstar" style="animation-delay:${(i * -.6).toFixed(1)}s"/>`).join('');
+  return `<svg class="qsky" viewBox="0 0 640 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="qsun" cx="50%" cy="100%" r="60%"><stop offset="0" stop-color="#F6D98A" stop-opacity=".9"/><stop offset="1" stop-color="#F6D98A" stop-opacity="0"/></radialGradient></defs>
+    ${stars}<ellipse cx="330" cy="200" rx="260" ry="120" fill="url(#qsun)"/>
+    <path d="M0 150 L58 114 L108 132 L192 80 L252 120 L332 94 L420 132 L500 102 L580 130 L640 112 V200 H0Z" fill="#3B5079" opacity=".92"/>
+    <path d="M0 200 C46 136 160 136 206 200Z" fill="#1B2D44"/>
+    <g fill="#EBC77A"><circle cx="106" cy="131" r="3.2"/><path d="M106 134.5 L99.5 152 H112.5Z"/><path d="M100 139 L90 133 L99 149Z M112 139 L122 133 L113 149Z"/></g>
+    <g fill="#16273A"><rect x="326" y="150" width="30" height="50"/><ellipse cx="341" cy="150" rx="15" ry="13"/><rect x="340" y="128" width="2" height="9"/><rect x="337" y="131" width="8" height="2"/></g>
+    ${houses.join('')}
+    <g fill="#14222A"><rect x="452" y="150" width="76" height="50"/><rect x="446" y="112" width="16" height="88"/><rect x="518" y="112" width="16" height="88"/><path d="M446 112 L454 78 L462 112Z M518 112 L526 78 L534 112Z"/><rect x="474" y="130" width="32" height="22"/><path d="M474 130 L490 98 L506 130Z"/></g>
+    <circle cx="490" cy="164" r="5" fill="#EBC77A"/><rect x="460" y="168" width="4" height="9" rx="2" fill="#EBC77A" opacity=".8"/><rect x="516" y="168" width="4" height="9" rx="2" fill="#EBC77A" opacity=".8"/>
+  </svg>`;
+}
+function quitoBanner() {
+  const cols = ['#C9605A', '#E8C766', '#6FB7DA', '#F5F8F7'], W = 600, n = 15;
+  const fl = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, x = t * W, y = 6 + Math.sin(t * Math.PI) * 14;
+    return `<path class="qfl" style="animation-delay:${(i * -.3).toFixed(1)}s;transform-origin:${x.toFixed(0)}px ${y.toFixed(0)}px" d="M${(x - 9).toFixed(1)} ${y.toFixed(1)}H${(x + 9).toFixed(1)}L${x.toFixed(1)} ${(y + 20).toFixed(1)}Z" fill="${cols[i % 4]}"/>`; }).join('');
+  const cf = Array.from({ length: 16 }, (_, i) => `<i style="left:${(i * 6.4 + 3) % 100}%;background:${cols[i % 4]};animation-delay:${(-i * .9).toFixed(1)}s;animation-duration:${(6 + (i % 5)).toFixed(0)}s"></i>`).join('');
+  return `<div class="quito" role="img" aria-label="Viva Quito, fiestas de Quito">${quitoSVG()}
+    <svg class="qbunt" viewBox="0 0 ${W} 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q${W / 2} 34 ${W} 6" fill="none" stroke="#F5F8F7" stroke-opacity=".7" stroke-width="1.6"/>${fl}</svg>
+    <div class="qconf" aria-hidden="true">${cf}</div>
+    <div class="qtxt"><span class="qeb">${esc(CFG.QUITO[today()] || 'Fiestas de Quito')}</span><b>¡Viva Quito!</b><span class="qsub">Hoy la salida es libre: marca cuando te vayas</span></div></div>`;
+}
+
 /* ---------------- Rangos y premios del mes ---------------- */
 function rankScreen() {
   const rows = TEAM.filter(e => !e.boss).map(e => ({ e, st: stats(e) })).sort((a, b) => b.st.rank.index - a.st.rank.index || b.st.monthPts - a.st.monthPts);
@@ -409,7 +440,7 @@ function begin(action) {
   if (action === 'back') return backFlow();
   if (action !== 'out') return camera();
   const end = (R.extraDay(today(), CTX, e) && !R.schedFor(e, today())) ? R.extraDay(today(), CTX, e).to : (R.schedFor(e, today()) || [0, CFG.END])[1];
-  if (!e.boss && !R.holidayOpen(today(), CTX, e) && R.minOfDay(T.now()) < R.toMin(end)) {
+  if (!e.boss && !R.holidayOpen(today(), CTX, e) && !R.quitoDay(today()) && R.minOfDay(T.now()) < R.toMin(end)) {
     return modal({ title: 'Todavía no es hora', text: `La salida es a las ${end}. No se puede salir antes sin autorización.`, pose: 'point',
       buttons: [{ label: 'Volver', cls: 'ghost', fn: home }, { label: 'Tengo autorización', cls: 'blue', fn: () => askPin({ id: 'boss', name: 'Administración', title: 'PIN de autorización', onOk: () => { f.early = true; checklist(); } }) }] });
   }
@@ -543,6 +574,7 @@ function result(m, before) {
   if (m.type === 'in') {
     late = !!m.late;
     if (fst) { late = false; eb = 'Cita consular'; pose = 'cheer'; hero = stkWords('¡Felicidades!', '') + ' ' + stkWords('¡Te vas a Estados Unidos!', 'g'); msg = 'La familia Pelican te felicita.'; }
+    else if (R.openDay(e, m.date) && R.quitoDay(m.date)) { late = false; eb = 'Fiestas de Quito'; pose = 'cheer'; hero = stkWords('¡Viva', '') + ' ' + stkWords('Quito!', 'g'); msg = 'Felices fiestas de Quito, ' + first + '. Hoy tu entrada va libre: sin atraso ni multa, y tu racha sigue intacta.'; }
     else if (m.extra && m.late) { const b = Math.ceil(m.lateMin / 60); late = true; eb = 'Jornada especial con retraso'; pose = 'think'; hero = stkWords('Llegaste a las ' + hm, ''); msg = `Multa de $${m.fine} (${b} ${b === 1 ? 'hora o fracción' : 'horas o fracción'} de retraso). Tu jornada cuenta como horas extra.`; }
     else if (m.extra) { eb = m.holiday ? 'Feriado' : 'Jornada especial'; hero = stkWords('¡Gracias por venir,', '') + ' ' + stkWords(first + '!', 'g'); msg = m.holiday ? 'Hoy es feriado: sin atrasos ni multas. Entras y sales a la hora que quieras, y tus horas cuentan.' : 'Llegaste a tiempo. Tu jornada de hoy cuenta como horas extra.'; pose = 'cheer'; }
     else if (m.first) { eb = 'Primer día'; hero = stkWords('¡Bienvenido/a,', '') + ' ' + stkWords(first + '!', 'g'); msg = 'Hoy es tu primer día: tu hora de entrada queda registrada y no lleva multa. Desde mañana empieza tu racha.'; pose = 'cheer'; }

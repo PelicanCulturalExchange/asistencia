@@ -288,3 +288,20 @@ img{display:block;max-width:100%}
 .fiesta-t span{font-size:clamp(14px,1.8vw,17px);font-weight:600;color:var(--n2)}
 @keyframes flagwave{0%,100%{transform:perspective(500px) rotateY(-9deg) skewY(-1.5deg)}50%{transform:perspective(500px) rotateY(9deg) skewY(1.5deg)}}
 @media (prefers-reduced-motion:reduce){.fiesta .flagwrap{animation:none}}
+
+/* Fiestas de Quito (pantalla festiva de todo el dia) */
+.quito{position:relative;margin-top:14px;border-radius:24px;overflow:hidden;min-height:210px;height:clamp(210px,34vh,330px);background:linear-gradient(180deg,#27436A 0%,#6A5A88 46%,#C98368 78%,#E6BE78 100%);border:1.5px solid rgba(232,199,102,.45)}
+.quito .qsky{position:absolute;inset:0;width:100%;height:100%}
+.quito .qbunt{position:absolute;top:0;left:0;width:100%;height:44px;z-index:3;pointer-events:none}
+.quito .qfl{animation:qsway 3.2s ease-in-out infinite}
+.quito .qstar{animation:qtw 3.4s ease-in-out infinite}
+.quito .qconf{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.quito .qconf i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;opacity:.85;animation:qfall linear infinite}
+.quito .qtxt{position:absolute;z-index:4;left:0;right:0;top:46px;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px;text-shadow:0 2px 10px rgba(10,20,36,.55)}
+.quito .qeb{font-weight:800;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#F6DE9A}
+.quito .qtxt b{font-weight:800;font-size:clamp(40px,6.2vw,72px);line-height:1;color:#fff;margin-top:4px}
+.quito .qsub{margin-top:8px;font-weight:700;font-size:clamp(13px,1.5vw,17px);color:#F5F8F7;background:rgba(20,34,42,.5);padding:5px 14px;border-radius:99px}
+@keyframes qsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes qtw{0%,100%{opacity:.25}50%{opacity:.9}}
+@keyframes qfall{0%{transform:translateY(-12px) rotate(0)}100%{transform:translateY(340px) rotate(300deg)}}
+@media (prefers-reduced-motion:reduce){.quito .qfl,.quito .qstar,.quito .qconf i{animation:none}}
