@@ -203,7 +203,7 @@ function home() {
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v32</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v33</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -212,7 +212,7 @@ function home() {
       ${quoteHTML()}
       <div class="panel jar">${jarSVG(jar)}<div><h3 style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--g1)">Tarro de multas</h3><div class="amt">$${jar}</div><div class="lbl">En el tarro (ya cobrado)</div>${por > 0 ? `<div class="lbl" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line,rgba(0,0,0,.12));font-size:15px;font-weight:800;color:var(--g2,var(--g1))">Falta por cobrar: $${por}</div>` : ''}</div></div>
     </div>
-    <div class="mid">
+    <div class="mid${R.quitoDay(d) ? ' hasq' : ''}">
       <h2 class="h2">¿Quién <em>llegó</em>? Toca tu nombre</h2>
       <div class="lunches" id="lunches"></div>
       <div class="grid">${tiles}</div>

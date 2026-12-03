@@ -290,7 +290,7 @@ img{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){.fiesta .flagwrap{animation:none}}
 
 /* Fiestas de Quito (pantalla festiva de todo el dia) */
-.quito{position:relative;margin-top:14px;border-radius:24px;overflow:hidden;min-height:210px;height:clamp(210px,34vh,330px);background:linear-gradient(180deg,#27436A 0%,#6A5A88 46%,#C98368 78%,#E6BE78 100%);border:1.5px solid rgba(232,199,102,.45)}
+.quito{position:relative;border-radius:24px;overflow:hidden;flex:1 1 150px;min-height:110px;max-height:320px;container-type:size;background:linear-gradient(180deg,#27436A 0%,#6A5A88 46%,#C98368 78%,#E6BE78 100%);border:1.5px solid rgba(232,199,102,.45)}
 .quito .qsky{position:absolute;inset:0;width:100%;height:100%}
 .quito .qbunt{position:absolute;top:0;left:0;width:100%;height:44px;z-index:3;pointer-events:none}
 .quito .qfl{animation:qsway 3.2s ease-in-out infinite}
@@ -305,3 +305,11 @@ img{display:block;max-width:100%}
 @keyframes qtw{0%,100%{opacity:.25}50%{opacity:.9}}
 @keyframes qfall{0%{transform:translateY(-12px) rotate(0)}100%{transform:translateY(340px) rotate(300deg)}}
 @media (prefers-reduced-motion:reduce){.quito .qfl,.quito .qstar,.quito .qconf i{animation:none}}
+.mid.hasq .grid{flex:none;overflow:visible}
+.quito .qtxt b{font-size:clamp(30px,26cqh,72px)}
+@container (max-height:175px){
+  .qtxt{top:24px!important;flex-direction:row;justify-content:center;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .qeb{display:none}
+  .qtxt b{font-size:clamp(28px,30cqh,40px)!important;margin:0!important}
+  .qsub{margin:0!important;font-size:13px!important;padding:3px 12px!important}
+}
