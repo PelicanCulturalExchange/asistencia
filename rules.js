@@ -31,6 +31,8 @@
     FIESTA: { 'e5|2026-11-30': 'visa' },
     // Fiestas de Quito: pantalla festiva todo el dia y salida libre para todos (nadie necesita autorizacion para salir antes)
     QUITO: { '2026-12-04': 'Fiestas de Quito' },
+    // Frase de bienvenida de un dia (pantalla principal y al marcar entrada)
+    WELCOME: { '2026-12-08': 'Estamos emocionados de volverte a ver después del feriado' },
     TEAM_GOAL: 0.9,               // meta de puntualidad del equipo (Pizza Day)
     CHECKLIST: ['Cafetera', 'Platos secos y guardados', 'Luces apagadas', 'Escritorios ordenados', 'Computadoras apagadas']
   };
@@ -65,6 +67,7 @@
   const extraDay = (date, ctx, emp) => { const x = (ctx.extra && ctx.extra[date]) || null; return x && (!emp || !x.who || x.who.indexOf(emp.id) >= 0) ? x : null; };
   // Feriado en que venir es opcional: sin atrasos ni multas, cada quien entra y sale cuando quiere, y las horas cuentan como extra
   const openDay = (emp, date) => !!(emp && !emp.boss && CFG.OPEN[emp.id + '|' + date]);
+  const welcome = date => CFG.WELCOME[date] || '';
   const quitoDay = date => !!CFG.QUITO[date];
   const fiesta = (emp, date) => !!(emp && !emp.boss && CFG.FIESTA[emp.id + '|' + date]);
   const holidayOpen = (date, ctx, emp) => !!(emp && !emp.boss && ctx.holidays && ctx.holidays[date] && schedFor(emp, date) && !extraDay(date, ctx, emp));
@@ -183,7 +186,7 @@
 
   function lunchMinutes(td) { return td.lunch_out && td.lunch_in ? Math.round((td.lunch_in.ts - td.lunch_out.ts) / 60000) : null; }
 
-  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, fiesta, quitoDay,
+  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, fiesta, quitoDay, welcome,
     scoreIn, streakThrough, rankFor, statsFor, teamPunctuality, closerOfWeek, lunchMinutes, inMap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(typeof window !== 'undefined' ? window : globalThis);

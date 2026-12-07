@@ -203,12 +203,13 @@ function home() {
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v33</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v34</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
       <div class="banner" id="bn"></div>
       ${R.dow(d) === 5 ? '<div class="banner fri">Hoy es viernes de almuerzo con el Team</div>' : ''}
+      ${R.welcome(d) ? `<div class="banner wel">💙 ${esc(R.welcome(d))}</div>` : ''}
       ${quoteHTML()}
       <div class="panel jar">${jarSVG(jar)}<div><h3 style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--g1)">Tarro de multas</h3><div class="amt">$${jar}</div><div class="lbl">En el tarro (ya cobrado)</div>${por > 0 ? `<div class="lbl" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line,rgba(0,0,0,.12));font-size:15px;font-weight:800;color:var(--g2,var(--g1))">Falta por cobrar: $${por}</div>` : ''}</div></div>
     </div>
@@ -586,6 +587,7 @@ function result(m, before) {
       msg = 'Hoy estuviste fuera de base: sin atraso ni multa y tu racha sigue intacta.'; }
     else { eb = 'Entrada registrada'; hero = stkWords('¡Llegaste a tiempo,', '') + ' ' + stkWords(first + '!', 'g');
       msg = st.streak >= 2 ? `Llevas ${st.streak} días seguidos llegando a tiempo. Buen trabajo.` : 'Entrada registrada. ¡Vamos por la racha!'; }
+    if (R.welcome(m.date) && !late && !m.extra) msg = first + ': ' + R.welcome(m.date).toLowerCase() + '. ' + msg;
     const newM = st.medals.filter(k => !before.includes(k)); if (newM.length) pose = 'cheer';
     com = late && !m.extra && !m.first && !e.boss && m.fine > 0 ? comodinOf(e) : null;
     const rk = st.rank, fl = [];

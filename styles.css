@@ -313,3 +313,5 @@ img{display:block;max-width:100%}
   .qtxt b{font-size:clamp(28px,30cqh,40px)!important;margin:0!important}
   .qsub{margin:0!important;font-size:13px!important;padding:3px 12px!important}
 }
+
+.banner.wel{border-color:#E8C766;color:#F6DE9A;font-weight:700}
