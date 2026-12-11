@@ -33,6 +33,8 @@
     QUITO: { '2026-12-04': 'Fiestas de Quito' },
     // Dias libres para todo el equipo (p. ej. desayuno navideno): entrada y salida libres, sin atraso ni multa, la racha sigue
     FREE: { '2026-12-11': 'Desayuno navideño' },
+    /* Personas en pausa (siguen en pantalla pero no timbran ni cuentan en el equipo). Quitar la linea para reactivar. */
+    PAUSED: { e4: 'Modo tesis' },
     // Frase de bienvenida de un dia (pantalla principal y al marcar entrada)
     WELCOME: { '2026-12-08': 'Estamos emocionados de volverte a ver después del feriado' },
     TEAM_GOAL: 0.9,               // meta de puntualidad del equipo (Pizza Day)
@@ -70,6 +72,7 @@
   // Feriado en que venir es opcional: sin atrasos ni multas, cada quien entra y sale cuando quiere, y las horas cuentan como extra
   const openDay = (emp, date) => !!(emp && !emp.boss && (CFG.OPEN[emp.id + '|' + date] || CFG.FREE[date]));
   const freeDay = date => !!CFG.FREE[date];
+  const pausedOf = id => CFG.PAUSED[id] || '';
   const welcome = date => CFG.WELCOME[date] || '';
   const quitoDay = date => !!CFG.QUITO[date];
   const fiesta = (emp, date) => !!(emp && !emp.boss && CFG.FIESTA[emp.id + '|' + date]);
@@ -189,7 +192,7 @@
 
   function lunchMinutes(td) { return td.lunch_out && td.lunch_in ? Math.round((td.lunch_in.ts - td.lunch_out.ts) / 60000) : null; }
 
-  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, freeDay, fiesta, quitoDay, welcome,
+  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, freeDay, pausedOf, fiesta, quitoDay, welcome,
     scoreIn, streakThrough, rankFor, statsFor, teamPunctuality, closerOfWeek, lunchMinutes, inMap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(typeof window !== 'undefined' ? window : globalThis);

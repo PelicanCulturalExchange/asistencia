@@ -100,6 +100,8 @@ img{display:block;max-width:100%}
 .tile.s-late{border-color:var(--b1)}
 .tile.s-lunch{border-color:var(--g3)}
 .tile.s-done,.tile.s-off,.tile.s-permit{opacity:.7}
+.tile.s-paused{opacity:.65;filter:grayscale(.55);border-style:dashed}
+.tile.s-paused .stt{color:var(--b1);letter-spacing:.06em}
 .av{position:relative;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:23px;background:var(--b2);color:var(--w)}
 .tile.s-working .av,.tile.s-back .av{background:var(--g1);color:var(--n2)}
 .tile .nm{font-weight:800;font-size:17px;line-height:1.1}

@@ -42,6 +42,7 @@ let TEAM = [
   { id: 'boss', name: 'Elián', type: 'Dirección', boss: true, sched: std(FULL), lunch: true, rot: false }
 ];
 let CTX = { holidays: {}, leaves: {}, extra: {} };
+let PAUSED = [];
 if (DEMO && qs.get('extra')) CTX.extra[qs.get('extra')] = { from: '09:00', to: '13:00', who: qs.get('who') ? qs.get('who').split(',') : null };
 if (DEMO && qs.get('bday')) TEAM[4].bday = (qs.get('d') || R.ymd(Date.now())).slice(5);
 
@@ -201,9 +202,9 @@ function home() {
     const og = (S.outs[d + '|' + e.id] || [])[0]; if (og && (st.status === 'working' || st.status === 'lunch')) label = og.back ? label : `Fuera de base ${og.from}`;
     return `<button class="tile ${cls}" data-id="${e.id}">${st.streak > 0 ? `<span class="fl"><svg><use href="#i-flame"/></svg>${st.streak}</span>` : ''}${comodinOf(e) ? `<span class="fl" style="left:10px;right:auto" title="Comodín">${coinSVG}</span>` : ''}
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
-  }).join('');
+  }).join('') + PAUSED.map(e => `<button class="tile s-paused" data-id="${e.id}"><div class="av">${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(R.pausedOf(e.id).toUpperCase())} 📚</div></button>`).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v35</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v36</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -229,7 +230,7 @@ function home() {
     </div>
   </div>`;
   $('#rkbtn').onclick = rankScreen;
-  document.querySelectorAll('.tile').forEach(b => b.onclick = () => tapPerson(TEAM.find(x => x.id === b.dataset.id)));
+  document.querySelectorAll('.tile').forEach(b => b.onclick = () => { const p = PAUSED.find(x => x.id === b.dataset.id); if (p) return modal({ title: R.pausedOf(p.id), text: `${p.name} está en ${R.pausedOf(p.id).toLowerCase()}: por ahora no necesita timbrar. ¡Mucho éxito!`, pose: 'cheer', buttons: [{ label: 'Listo' }] }); tapPerson(TEAM.find(x => x.id === b.dataset.id)); });
   go('s-home'); tick();
 }
 
@@ -653,7 +654,7 @@ async function enrollIfNeeded() {
   } catch (e) { alert('No pude enlazar la tablet. Revisa la conexión a internet.'); }
 }
 function applyBoot(b) {
-  TEAM = b.team; CTX = b.ctx; S.quotes = b.quotes && b.quotes.length ? b.quotes : null; S.jar = b.jar || 0; S.porCobrar = b.porCobrar || 0; OFFICE = 'Oficina ' + b.office;
+  TEAM = b.team.filter(e => !R.pausedOf(e.id)); PAUSED = b.team.filter(e => R.pausedOf(e.id)); CTX = b.ctx; S.quotes = b.quotes && b.quotes.length ? b.quotes : null; S.jar = b.jar || 0; S.porCobrar = b.porCobrar || 0; OFFICE = 'Oficina ' + b.office;
   if (b.now) T.setOffset(b.now - Date.now());
   TEAM.forEach(e => PINS[e.id] = e.pin); S.outs = b.outs || {}; S.premios = b.premios || [];
   const local = S.marks.filter(m => !m.synced), ids = {}; local.forEach(m => ids[m.id] = 1);
