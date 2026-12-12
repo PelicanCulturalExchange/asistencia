@@ -193,7 +193,7 @@ function home() {
   const tiles = team.map(({ e, st }) => {
     const inM = st.today.in, late = inM && inM.late;
     let label = '', cls = 's-' + st.status;
-    if (st.status === 'pending') { const xe = R.extraDay(d, CTX, e), sd = R.schedFor(e, d) || (xe ? [xe.from, xe.to] : null), pg = (S.outs[d + '|' + e.id] || []).filter(o => o.est === 'aprobado' && !o.back && sd && R.toMin(o.from) <= R.toMin(sd[0])).pop(); label = e.boss ? 'Dirección' : pg ? 'Permiso hasta ' + pg.to : R.fiesta(e, d) ? 'Cita consular · llega libre' : R.openDay(e, d) && R.quitoDay(d) ? 'Viva Quito · llega libre' : R.openDay(e, d) && R.freeDay(d) ? 'Desayuno navideño · llega libre' : R.holidayOpen(d, CTX, e) ? 'Feriado · opcional' : R.openDay(e, d) ? 'Fuera de base · llega libre' : 'Entra ' + (sd ? sd[0] : ''); }
+    if (st.status === 'pending') { const xe = R.extraDay(d, CTX, e), sd = R.schedFor(e, d) || (xe ? [xe.from, xe.to] : null), pg = (S.outs[d + '|' + e.id] || []).filter(o => o.est === 'aprobado' && !o.back && sd && R.toMin(o.from) <= R.toMin(sd[0])).pop(); label = e.boss ? 'Dirección' : pg ? 'Permiso hasta ' + pg.to : R.fiesta(e, d) ? 'Cita consular · llega libre' : R.openDay(e, d) && R.quitoDay(d) ? 'Viva Quito · llega libre' : R.openDay(e, d) && R.freeDay(d) ? 'Desayuno navideño · llega libre' : R.passDay(e, d) ? 'Libre hoy · marca cuando quieras' : R.holidayOpen(d, CTX, e) ? 'Feriado · opcional' : R.openDay(e, d) ? 'Fuera de base · llega libre' : 'Entra ' + (sd ? sd[0] : ''); }
     else if (st.status === 'working') { label = late ? `Tarde · ${R.hm(inM.ts)}` : `✓ ${R.hm(inM.ts)}`; if (late) cls = 's-late'; }
     else if (st.status === 'lunch') label = 'En almuerzo';
     else if (st.status === 'done') label = 'Salió ' + R.hm(st.today.out.ts);
@@ -204,7 +204,7 @@ function home() {
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('') + PAUSED.map(e => `<button class="tile s-paused" data-id="${e.id}"><div class="av">${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(R.pausedOf(e.id).toUpperCase())} 📚</div></button>`).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v36</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v37</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -442,7 +442,7 @@ function begin(action) {
   if (action === 'back') return backFlow();
   if (action !== 'out') return camera();
   const end = (R.extraDay(today(), CTX, e) && !R.schedFor(e, today())) ? R.extraDay(today(), CTX, e).to : (R.schedFor(e, today()) || [0, CFG.END])[1];
-  if (!e.boss && !R.holidayOpen(today(), CTX, e) && !R.quitoDay(today()) && !R.freeDay(today()) && R.minOfDay(T.now()) < R.toMin(end)) {
+  if (!e.boss && !R.holidayOpen(today(), CTX, e) && !R.quitoDay(today()) && !R.freeDay(today()) && !R.passDay(e, today()) && R.minOfDay(T.now()) < R.toMin(end)) {
     return modal({ title: 'Todavía no es hora', text: `La salida es a las ${end}. No se puede salir antes sin autorización.`, pose: 'point',
       buttons: [{ label: 'Volver', cls: 'ghost', fn: home }, { label: 'Tengo autorización', cls: 'blue', fn: () => askPin({ id: 'boss', name: 'Administración', title: 'PIN de autorización', onOk: () => { f.early = true; checklist(); } }) }] });
   }
@@ -559,8 +559,8 @@ async function send() {
   const f = S.flow, e = f.emp; $('#send').disabled = true; $('#cm').style.color = 'var(--g3)'; $('#cm').textContent = 'Guardando…';
   const ts = T.now(), date = R.ymd(ts), before = stats(e).medals;
   const m = { id: `${e.id}|${date}|${f.action}`, emp: e.id, date, type: f.action, ts, verified: T.verified(), photo: f.photo, synced: false, office: OFFICE };
-  const xd = R.extraDay(date, CTX, e), extra = xd && !R.isWorkday(e, date, CTX), free = R.holidayOpen(date, CTX, e);
-  if (f.action === 'in') { if (free) { m.extra = true; m.holiday = true; Object.assign(m, { late: false, lateMin: 0, fine: 0, pts: 0, bonus: 0, streak: 0, early: false }); } else if (extra) { m.extra = true; if (!e.boss) { const li = R.lateInfo(xd.from, R.minOfDay(ts)); Object.assign(m, { late: li.late, lateMin: li.lateMin, fine: li.fine, pts: 0, bonus: 0, streak: 0, early: false }); } } else if (e.boss || (e.nuevo && !S.marks.some(x => x.emp === e.id))) Object.assign(m, { late: false, lateMin: 0, fine: 0, pts: 0, bonus: 0, streak: 0, early: false, first: !e.boss }); else { const sc = R.scoreIn(e, S.marks, CTX, ts), og = (S.outs[date + '|' + e.id] || [])[0], sd = R.schedFor(e, date);
+  const xd = R.extraDay(date, CTX, e), extra = xd && !R.isWorkday(e, date, CTX), pass = R.passDay(e, date), free = R.holidayOpen(date, CTX, e) || pass;
+  if (f.action === 'in') { if (free) { m.extra = true; m.holiday = !pass; Object.assign(m, { late: false, lateMin: 0, fine: 0, pts: 0, bonus: 0, streak: 0, early: false }); } else if (extra) { m.extra = true; if (!e.boss) { const li = R.lateInfo(xd.from, R.minOfDay(ts)); Object.assign(m, { late: li.late, lateMin: li.lateMin, fine: li.fine, pts: 0, bonus: 0, streak: 0, early: false }); } } else if (e.boss || (e.nuevo && !S.marks.some(x => x.emp === e.id))) Object.assign(m, { late: false, lateMin: 0, fine: 0, pts: 0, bonus: 0, streak: 0, early: false, first: !e.boss }); else { const sc = R.scoreIn(e, S.marks, CTX, ts), og = (S.outs[date + '|' + e.id] || [])[0], sd = R.schedFor(e, date);
       if (og && sd && sc.late && R.toMin(og.from) <= R.toMin(sd[0])) { const li = R.lateInfo(og.to, R.minOfDay(ts)); if (!li.late) Object.assign(m, R.scoreIn(e, S.marks, CTX, R.tsOf(date, sd[0])), { early: false }); else Object.assign(m, sc, li); } else Object.assign(m, sc); } }
   if (f.action === 'out') { m.clean = true; if (f.early) { m.early = true; m.authBy = 'Administración'; } if (f.isCloser) m.closer = true; if (extra || free) m.extra = true; }
   if (S.marks.some(x => x.id === m.id)) return home();
@@ -578,6 +578,7 @@ function result(m, before) {
     if (fst) { late = false; eb = 'Cita consular'; pose = 'cheer'; hero = stkWords('¡Felicidades!', '') + ' ' + stkWords('¡Te vas a Estados Unidos!', 'g'); msg = 'La familia Pelican te felicita.'; }
     else if (R.openDay(e, m.date) && R.quitoDay(m.date)) { late = false; eb = 'Fiestas de Quito'; pose = 'cheer'; hero = stkWords('¡Viva', '') + ' ' + stkWords('Quito!', 'g'); msg = 'Felices fiestas de Quito, ' + first + '. Hoy tu entrada va libre: sin atraso ni multa, y tu racha sigue intacta.'; }
     else if (R.openDay(e, m.date) && R.freeDay(m.date)) { late = false; eb = 'Desayuno navideño'; pose = 'cheer'; hero = stkWords('¡Feliz', '') + ' ' + stkWords('Navidad!', 'g'); msg = 'Hoy es el desayuno navideño, ' + first + '. Tu entrada va libre: sin atraso ni multa, y tu racha sigue intacta.'; }
+    else if (R.passDay(e, m.date)) { late = false; eb = 'Día libre'; pose = 'cheer'; hero = stkWords('¡Gracias por venir,', '') + ' ' + stkWords(first + '!', 'g'); msg = 'Hoy tu marca va libre: sin atraso ni multa. Entras y sales a la hora que quieras.'; }
     else if (m.extra && m.late) { const b = Math.ceil(m.lateMin / 60); late = true; eb = 'Jornada especial con retraso'; pose = 'think'; hero = stkWords('Llegaste a las ' + hm, ''); msg = `Multa de $${m.fine} (${b} ${b === 1 ? 'hora o fracción' : 'horas o fracción'} de retraso). Tu jornada cuenta como horas extra.`; }
     else if (m.extra) { eb = m.holiday ? 'Feriado' : 'Jornada especial'; hero = stkWords('¡Gracias por venir,', '') + ' ' + stkWords(first + '!', 'g'); msg = m.holiday ? 'Hoy es feriado: sin atrasos ni multas. Entras y sales a la hora que quieras, y tus horas cuentan.' : 'Llegaste a tiempo. Tu jornada de hoy cuenta como horas extra.'; pose = 'cheer'; }
     else if (m.first) { eb = 'Primer día'; hero = stkWords('¡Bienvenido/a,', '') + ' ' + stkWords(first + '!', 'g'); msg = 'Hoy es tu primer día: tu hora de entrada queda registrada y no lleva multa. Desde mañana empieza tu racha.'; pose = 'cheer'; }

@@ -35,6 +35,8 @@
     FREE: { '2026-12-11': 'Desayuno navideño' },
     /* Personas en pausa (siguen en pantalla pero no timbran ni cuentan en el equipo). Quitar la linea para reactivar. */
     PAUSED: { e4: 'Modo tesis' },
+    /* Dias libres para una persona fuera de su horario (puede marcar cuando quiera, sin atraso, multa ni puntos): 'id|fecha': motivo */
+    PASS: { 'e6|2026-12-12': 'Sábado libre' },
     // Frase de bienvenida de un dia (pantalla principal y al marcar entrada)
     WELCOME: { '2026-12-08': 'Estamos emocionados de volverte a ver después del feriado' },
     TEAM_GOAL: 0.9,               // meta de puntualidad del equipo (Pizza Day)
@@ -73,6 +75,7 @@
   const openDay = (emp, date) => !!(emp && !emp.boss && (CFG.OPEN[emp.id + '|' + date] || CFG.FREE[date]));
   const freeDay = date => !!CFG.FREE[date];
   const pausedOf = id => CFG.PAUSED[id] || '';
+  const passDay = (emp, date) => !!(emp && !emp.boss && CFG.PASS[emp.id + '|' + date]);
   const welcome = date => CFG.WELCOME[date] || '';
   const quitoDay = date => !!CFG.QUITO[date];
   const fiesta = (emp, date) => !!(emp && !emp.boss && CFG.FIESTA[emp.id + '|' + date]);
@@ -167,7 +170,7 @@
     const td = {}; mine.forEach(m => { if (m.date === today) td[m.type] = m; });
     let status;
     if (!emp.boss && ctx.leaves && ctx.leaves[today + '|' + emp.id]) status = 'permit';
-    else if (!emp.boss && !isWorkday(emp, today, ctx) && !extraDay(today, ctx, emp) && !holidayOpen(today, ctx, emp)) status = 'off';
+    else if (!emp.boss && !isWorkday(emp, today, ctx) && !extraDay(today, ctx, emp) && !holidayOpen(today, ctx, emp) && !passDay(emp, today)) status = 'off';
     else if (td.out) status = 'done';
     else if (td.lunch_out && !td.lunch_in) status = 'lunch';
     else if (td.in) status = 'working';
@@ -192,7 +195,7 @@
 
   function lunchMinutes(td) { return td.lunch_out && td.lunch_in ? Math.round((td.lunch_in.ts - td.lunch_out.ts) / 60000) : null; }
 
-  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, freeDay, pausedOf, fiesta, quitoDay, welcome,
+  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, freeDay, pausedOf, passDay, fiesta, quitoDay, welcome,
     scoreIn, streakThrough, rankFor, statsFor, teamPunctuality, closerOfWeek, lunchMinutes, inMap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(typeof window !== 'undefined' ? window : globalThis);
