@@ -244,9 +244,9 @@ function tick() {
   const b = $('#bn'), ex = R.extraDay(d, CTX), dw = R.dow(d);
   if (ex && (dw === 0 || dw === 6 || CTX.holidays[d])) { b.className = 'banner extra'; b.textContent = `Jornada especial hoy: ${ex.from} a ${ex.to}` + (ex.who ? ' · ' + ex.who.map(id => (TEAM.find(x => x.id === id) || {}).name).filter(Boolean).join(', ') : ''); }
   else if (dw === 0 || dw === 6) { b.className = 'banner'; b.textContent = 'Hoy no es día laborable. ¡Descansa!'; }
-  else if (min < R.toMin(CFG.START)) { const l = R.toMin(CFG.START) - min; b.className = 'banner ok'; b.textContent = l <= 10 ? `¡Faltan ${l} min! Sentado y listo a las ${CFG.START}` : `Faltan ${l} min para las ${CFG.START}`; }
+  else if (min < R.toMin(CFG.START)) { const l = R.toMin(CFG.START) - min; b.className = 'banner ok'; b.textContent = (l <= 10 ? `¡Faltan ${l} min! Sentado y listo a las ${CFG.START}` : `Faltan ${l} min para las ${CFG.START}`) + (R.halfEnd(d) ? ` · hoy es medio día, salida a las ${R.halfEnd(d)}` : ''); }
   else if (min < 12 * 60) { const li = R.lateInfo(CFG.START, min); b.className = 'banner late'; b.textContent = li.fine ? `Ya pasaron las ${CFG.START} · registrar ahora = multa de $${li.fine}` : `Son las ${CFG.START} en punto. ¡Registra ya!`; }
-  else if (min < R.toMin(CFG.END)) { const l = R.toMin(CFG.END) - min; b.className = 'banner ok'; b.textContent = `Salida a las ${CFG.END} · faltan ${fmtMin(l)}`; }
+  else if (min < R.toMin(R.halfEnd(d) || CFG.END)) { const fin = R.halfEnd(d) || CFG.END, l = R.toMin(fin) - min; b.className = 'banner ok'; b.textContent = `Salida a las ${fin} · faltan ${fmtMin(l)}`; }
   else { b.className = 'banner ok'; b.textContent = 'Jornada terminada. ¡Gracias por el día!'; }
   renderLunches(now); renderNet();
 }
