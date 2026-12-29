@@ -26,7 +26,7 @@
       'e1|2026-11-24': ['09:00', '15:45'], 'e2|2026-11-24': ['09:00', '15:45'], 'e5|2026-11-24': ['09:00', '11:45'], 'e4|2026-11-24': ['09:00', '15:45']
     },
     // Días "abiertos" ('persona|AAAA-MM-DD'): no hay hora fija de llegada. Sin atraso ni multa, cuenta como a tiempo (la racha sigue)
-    OPEN: { 'e1|2026-11-24': 1, 'e2|2026-11-24': 1, 'e5|2026-11-24': 1, 'e4|2026-11-24': 1, 'e4|2026-11-27': 1, 'e7|2026-11-27': 1, 'e5|2026-11-30': 1, 'e5|2026-12-04': 1 },
+    OPEN: { 'e1|2026-11-24': 1, 'e2|2026-11-24': 1, 'e5|2026-11-24': 1, 'e4|2026-11-24': 1, 'e4|2026-11-27': 1, 'e7|2026-11-27': 1, 'e5|2026-11-30': 1, 'e5|2026-12-04': 1, 'e6|2026-12-30': 1 },
     // Pantalla de felicitación al marcar entrada ('persona|AAAA-MM-DD'): Mafer, cita consular el 30 nov
     FIESTA: { 'e5|2026-11-30': 'visa' },
     // Fiestas de Quito: pantalla festiva todo el dia y salida libre para todos (nadie necesita autorizacion para salir antes)
