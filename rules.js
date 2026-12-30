@@ -34,7 +34,9 @@
     // Dias libres para todo el equipo (p. ej. desayuno navideno): entrada y salida libres, sin atraso ni multa, la racha sigue
     FREE: { '2026-12-11': 'Desayuno navideño' },
     // Medio día para todo el equipo: la salida baja a esa hora (24 y 31 dic). Quien ya salía antes conserva su hora
-    HALF: { '2026-12-24': '12:00', '2026-12-31': '12:00' },
+    HALF: { '2026-12-24': '12:00' },
+    // Salida libre para todo el equipo (nadie necesita autorizacion ni PIN para irse antes de la hora): 'fecha': motivo
+    EXITFREE: { '2026-12-30': 'Salida libre' },
     /* Personas en pausa (siguen en pantalla pero no timbran ni cuentan en el equipo). Quitar la linea para reactivar. */
     PAUSED: { e4: 'Modo tesis' },
     /* Dias libres para una persona fuera de su horario (puede marcar cuando quiera, sin atraso, multa ni puntos): 'id|fecha': motivo */
@@ -81,6 +83,7 @@
   const freeDay = date => !!CFG.FREE[date];
   const pausedOf = id => CFG.PAUSED[id] || '';
   const passDay = (emp, date) => !!(emp && !emp.boss && CFG.PASS[emp.id + '|' + date]);
+  const exitFree = date => !!CFG.EXITFREE[date];
   const halfEnd = date => CFG.HALF[date] || '';
   const welcome = date => CFG.WELCOME[date] || '';
   const quitoDay = date => !!CFG.QUITO[date];
@@ -201,7 +204,7 @@
 
   function lunchMinutes(td) { return td.lunch_out && td.lunch_in ? Math.round((td.lunch_in.ts - td.lunch_out.ts) / 60000) : null; }
 
-  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, freeDay, pausedOf, passDay, halfEnd, fiesta, quitoDay, welcome,
+  const api = { CFG, pad, toMin, ymd, hm, hms, minOfDay, tsOf, addDays, dow, weekStart, dayNum, lateInfo, schedFor, isWorkday, extraDay, holidayOpen, openDay, freeDay, pausedOf, passDay, halfEnd, exitFree, fiesta, quitoDay, welcome,
     scoreIn, streakThrough, rankFor, statsFor, teamPunctuality, closerOfWeek, lunchMinutes, inMap };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Rules = api;
 })(typeof window !== 'undefined' ? window : globalThis);

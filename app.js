@@ -204,7 +204,7 @@ function home() {
       <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('') + PAUSED.map(e => `<button class="tile s-paused" data-id="${e.id}"><div class="av">${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(R.pausedOf(e.id).toUpperCase())} 📚</div></button>`).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v37</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v40</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -246,6 +246,7 @@ function tick() {
   else if (dw === 0 || dw === 6) { b.className = 'banner'; b.textContent = 'Hoy no es día laborable. ¡Descansa!'; }
   else if (min < R.toMin(CFG.START)) { const l = R.toMin(CFG.START) - min; b.className = 'banner ok'; b.textContent = (l <= 10 ? `¡Faltan ${l} min! Sentado y listo a las ${CFG.START}` : `Faltan ${l} min para las ${CFG.START}`) + (R.halfEnd(d) ? ` · hoy es medio día, salida a las ${R.halfEnd(d)}` : ''); }
   else if (min < 12 * 60) { const li = R.lateInfo(CFG.START, min); b.className = 'banner late'; b.textContent = li.fine ? `Ya pasaron las ${CFG.START} · registrar ahora = multa de $${li.fine}` : `Son las ${CFG.START} en punto. ¡Registra ya!`; }
+  else if (R.exitFree(d) && min < R.toMin(CFG.END)) { b.className = 'banner ok'; b.textContent = 'Hoy la salida es libre: marca cuando te vayas'; }
   else if (min < R.toMin(R.halfEnd(d) || CFG.END)) { const fin = R.halfEnd(d) || CFG.END, l = R.toMin(fin) - min; b.className = 'banner ok'; b.textContent = `Salida a las ${fin} · faltan ${fmtMin(l)}`; }
   else { b.className = 'banner ok'; b.textContent = 'Jornada terminada. ¡Gracias por el día!'; }
   renderLunches(now); renderNet();
@@ -442,7 +443,7 @@ function begin(action) {
   if (action === 'back') return backFlow();
   if (action !== 'out') return camera();
   const end = (R.extraDay(today(), CTX, e) && !R.schedFor(e, today())) ? R.extraDay(today(), CTX, e).to : (R.schedFor(e, today()) || [0, CFG.END])[1];
-  if (!e.boss && !R.holidayOpen(today(), CTX, e) && !R.quitoDay(today()) && !R.freeDay(today()) && !R.passDay(e, today()) && R.minOfDay(T.now()) < R.toMin(end)) {
+  if (!e.boss && !R.holidayOpen(today(), CTX, e) && !R.quitoDay(today()) && !R.freeDay(today()) && !R.exitFree(today()) && !R.passDay(e, today()) && R.minOfDay(T.now()) < R.toMin(end)) {
     return modal({ title: 'Todavía no es hora', text: `La salida es a las ${end}. No se puede salir antes sin autorización.`, pose: 'point',
       buttons: [{ label: 'Volver', cls: 'ghost', fn: home }, { label: 'Tengo autorización', cls: 'blue', fn: () => askPin({ id: 'boss', name: 'Administración', title: 'PIN de autorización', onOk: () => { f.early = true; checklist(); } }) }] });
   }
