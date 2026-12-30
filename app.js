@@ -201,10 +201,10 @@ function home() {
     else if (st.status === 'permit') label = 'Permiso';
     const og = (S.outs[d + '|' + e.id] || [])[0]; if (og && (st.status === 'working' || st.status === 'lunch')) label = og.back ? label : `Fuera de base ${og.from}`;
     return `<button class="tile ${cls}" data-id="${e.id}">${st.streak > 0 ? `<span class="fl"><svg><use href="#i-flame"/></svg>${st.streak}</span>` : ''}${comodinOf(e) ? `<span class="fl" style="left:10px;right:auto" title="Comodín">${coinSVG}</span>` : ''}
-      <div class="av">${bdIds.includes(e.id) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
+      <div class="av">${bdIds.includes(e.id) || R.newYearDay(d) ? hatSVG : ''}${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(label)}</div></button>`;
   }).join('') + PAUSED.map(e => `<button class="tile s-paused" data-id="${e.id}"><div class="av">${avImg(e)}</div><div class="nm">${esc(e.name)}</div><div class="tp">${esc(e.type)}</div><div class="stt">${esc(R.pausedOf(e.id).toUpperCase())} 📚</div></button>`).join('');
   $('#s-home').innerHTML = `
-  <div class="top">${bdToday ? garlandHTML() : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v40</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
+  <div class="top">${bdToday ? garlandHTML() : R.newYearDay(d) ? garlandHTML('FELIZ2027', ['#E8C766', '#6FB7DA', '#C9605A']) : R.quitoDay(d) ? garlandHTML('VIVAQUITO', ['#C9605A', '#E8C766', '#6FB7DA']) : ''}<div class="logo"><img src="assets/logo.png" alt="Pelican"></div><span class="office">${OFFICE}</span><small class="ver">v41</small><div class="net" id="net"><i></i><span></span></div><button class="fsb" id="fsb" type="button">⛶ Pantalla completa</button></div>
   <div class="home">
     <div class="col">
       <div><div class="clock"><span id="ck">--:--</span><small id="sc"></small></div><div class="date" id="dt"></div></div>
@@ -214,11 +214,11 @@ function home() {
       ${quoteHTML()}
       <div class="panel jar">${jarSVG(jar)}<div><h3 style="margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:800;color:var(--g1)">Tarro de multas</h3><div class="amt">$${jar}</div><div class="lbl">En el tarro (ya cobrado)</div>${por > 0 ? `<div class="lbl" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line,rgba(0,0,0,.12));font-size:15px;font-weight:800;color:var(--g2,var(--g1))">Falta por cobrar: $${por}</div>` : ''}</div></div>
     </div>
-    <div class="mid${R.quitoDay(d) ? ' hasq' : ''}">
+    <div class="mid${R.quitoDay(d) || R.newYearDay(d) ? ' hasq' : ''}">
       <h2 class="h2">¿Quién <em>llegó</em>? Toca tu nombre</h2>
       <div class="lunches" id="lunches"></div>
       <div class="grid">${tiles}</div>
-      ${R.quitoDay(d) ? quitoBanner() : ''}
+      ${R.newYearDay(d) ? newYearBanner() : R.quitoDay(d) ? quitoBanner() : ''}
     </div>
     <div class="col col-r">
       <div class="panel top3"><h3>Top de la semana</h3>${top.length ? `<ol>${top.map((x, i) => `<li><span>${i + 1}. ${esc(x.e.name)}</span><span>${x.st.weekPts} pts</span></li>`).join('')}</ol>` : '<div class="empty">Aún sin puntos esta semana</div>'}</div>
@@ -366,6 +366,30 @@ function quitoBanner() {
     <svg class="qbunt" viewBox="0 0 ${W} 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q${W / 2} 34 ${W} 6" fill="none" stroke="#F5F8F7" stroke-opacity=".7" stroke-width="1.6"/>${fl}</svg>
     <div class="qconf" aria-hidden="true">${cf}</div>
     <div class="qtxt"><span class="qeb">${esc(CFG.QUITO[today()] || 'Fiestas de Quito')}</span><b>¡Viva Quito!</b><span class="qsub">Hoy la salida es libre: marca cuando te vayas</span></div></div>`;
+}
+
+/* ---------------- Año nuevo: fuegos artificiales, guirnalda y confeti todo el dia ---------------- */
+function nySVG() {
+  const cols = ['#F6DE9A', '#8FD0EE', '#E58F86', '#BFEBC0'];
+  const burst = (cx, cy, rad, c, delay, n) => { const rays = Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2, x1 = Math.cos(t) * rad * .32, y1 = Math.sin(t) * rad * .32, x2 = Math.cos(t) * rad, y2 = Math.sin(t) * rad;
+    return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/><circle cx="${(x2 * 1.12).toFixed(1)}" cy="${(y2 * 1.12).toFixed(1)}" r="1.8" stroke="none"/>`; }).join('');
+    return `<g transform="translate(${cx} ${cy})" stroke="${c}" fill="${c}" stroke-width="2.2" stroke-linecap="round"><g class="nyb" style="transform-origin:0 0;animation-delay:${delay}s">${rays}</g></g>`; };
+  const stars = [[30, 26], [118, 52], [214, 20], [300, 64], [410, 22], [500, 48], [600, 24], [352, 98]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1.2 : 1.9}" fill="#fff" class="qstar" style="animation-delay:${(i * -.6).toFixed(1)}s"/>`).join('');
+  const city = Array.from({ length: 24 }, (_, i) => { const w = 22 + (i * 7) % 14, h = 24 + (i * 13) % 40, x = i * 27 - 4;
+    return `<rect x="${x}" y="${200 - h}" width="${w}" height="${h}" fill="${i % 2 ? '#1B2A4A' : '#223560'}"/><rect x="${x + 5}" y="${200 - h + 7}" width="4" height="5" rx="1" fill="#EBC77A" opacity="${(.45 + (i % 3) * .2).toFixed(2)}"/><rect x="${x + w - 10}" y="${200 - h + 16}" width="4" height="5" rx="1" fill="#EBC77A" opacity=".5"/>`; }).join('');
+  return `<svg class="qsky" viewBox="0 0 640 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${stars}
+    ${burst(205, 74, 44, cols[0], 0, 14)}${burst(438, 68, 50, cols[1], -1.7, 16)}${burst(322, 40, 30, cols[2], -3.1, 12)}${burst(262, 128, 28, cols[3], -4.4, 12)}${burst(392, 126, 30, cols[0], -2.3, 12)}
+    ${city}</svg>`;
+}
+function newYearBanner() {
+  const cols = ['#E8C766', '#6FB7DA', '#C9605A', '#F5F8F7'], W = 600, n = 15;
+  const fl = Array.from({ length: n }, (_, i) => { const t = (i + .5) / n, x = t * W, y = 6 + Math.sin(t * Math.PI) * 14;
+    return `<path class="qfl" style="animation-delay:${(i * -.3).toFixed(1)}s;transform-origin:${x.toFixed(0)}px ${y.toFixed(0)}px" d="M${(x - 9).toFixed(1)} ${y.toFixed(1)}H${(x + 9).toFixed(1)}L${x.toFixed(1)} ${(y + 20).toFixed(1)}Z" fill="${cols[i % 4]}"/>`; }).join('');
+  const cf = Array.from({ length: 22 }, (_, i) => `<i style="left:${(i * 4.7 + 2) % 100}%;background:${cols[i % 4]};animation-delay:${(-i * .8).toFixed(1)}s;animation-duration:${(5 + (i % 5)).toFixed(0)}s"></i>`).join('');
+  return `<div class="quito ny" role="img" aria-label="Feliz 2027">${nySVG()}
+    <svg class="qbunt" viewBox="0 0 ${W} 44" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q${W / 2} 34 ${W} 6" fill="none" stroke="#F5F8F7" stroke-opacity=".7" stroke-width="1.6"/>${fl}</svg>
+    <div class="qconf" aria-hidden="true">${cf}</div>
+    <div class="qtxt"><span class="qeb">Año nuevo</span><b>¡Feliz 2027!</b><span class="qsub">Nuevo año, nuevas metas: ¡vamos con todo, Team!</span></div></div>`;
 }
 
 /* ---------------- Rangos y premios del mes ---------------- */
@@ -585,13 +609,15 @@ function result(m, before) {
     else if (m.first) { eb = 'Primer día'; hero = stkWords('¡Bienvenido/a,', '') + ' ' + stkWords(first + '!', 'g'); msg = 'Hoy es tu primer día: tu hora de entrada queda registrada y no lleva multa. Desde mañana empieza tu racha.'; pose = 'cheer'; }
     else if (late) { const b = Math.ceil(m.lateMin / 60); eb = 'Entrada con retraso'; pose = 'think'; hero = stkWords('Llegaste a las ' + hm, '');
       msg = `Multa de $${m.fine} (${b} ${b === 1 ? 'hora o fracción' : 'horas o fracción'} de retraso). ${DEMO ? 'Queda registrado con tu foto.' : 'Te llegará un correo con el detalle.'} Mañana empiezas una racha nueva.`; }
+    else if (R.newYearDay(m.date)) { eb = 'Año nuevo'; pose = 'cheer'; hero = stkWords('¡Feliz', '') + ' ' + stkWords('2027, ' + first + '!', 'g');
+      msg = (st.streak >= 2 ? `Llegaste a tiempo y llevas ${st.streak} días de racha. ` : 'Llegaste a tiempo. ') + '¡Que este año venga con todo! Gracias por empezarlo con el Team.'; }
     else if (bday) { eb = 'Hoy es tu cumpleaños'; hero = stkWords('¡Feliz cumpleaños,', '') + ' ' + stkWords(first + '!', 'g'); pose = 'cheer';
       msg = st.streak >= 2 ? `Llegaste a tiempo, llevas ${st.streak} días de racha y hoy el equipo celebra contigo.` : 'Llegaste a tiempo y hoy el equipo celebra contigo.'; }
     else if (R.openDay(e, m.date)) { eb = 'Día fuera de base'; hero = stkWords('¡Gracias por llegar,', '') + ' ' + stkWords(first + '!', 'g'); pose = 'cheer';
       msg = 'Hoy estuviste fuera de base: sin atraso ni multa y tu racha sigue intacta.'; }
     else { eb = 'Entrada registrada'; hero = stkWords('¡Llegaste a tiempo,', '') + ' ' + stkWords(first + '!', 'g');
       msg = st.streak >= 2 ? `Llevas ${st.streak} días seguidos llegando a tiempo. Buen trabajo.` : 'Entrada registrada. ¡Vamos por la racha!'; }
-    if (R.welcome(m.date) && !late && !m.extra) msg = first + ': ' + R.welcome(m.date).toLowerCase() + '. ' + msg;
+    if (R.welcome(m.date) && !late && !m.extra && !R.newYearDay(m.date)) msg = first + ': ' + R.welcome(m.date).toLowerCase() + '. ' + msg;
     const newM = st.medals.filter(k => !before.includes(k)); if (newM.length) pose = 'cheer';
     com = late && !m.extra && !m.first && !e.boss && m.fine > 0 ? comodinOf(e) : null;
     const rk = st.rank, fl = [];

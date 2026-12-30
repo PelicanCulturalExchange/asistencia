@@ -317,3 +317,9 @@ img{display:block;max-width:100%}
 }
 
 .banner.wel{border-color:#E8C766;color:#F6DE9A;font-weight:700}
+
+/* Año nuevo */
+.quito.ny{background:linear-gradient(180deg,#16284A 0%,#3A3F78 52%,#A56C88 86%,#D9A87A 100%);border-color:rgba(232,199,102,.5)}
+.quito .nyb{animation:nyb 5.2s ease-out infinite;opacity:.85}
+@keyframes nyb{0%{transform:scale(.15);opacity:0}12%{opacity:1}62%{transform:scale(1);opacity:.95}100%{transform:scale(1.12);opacity:0}}
+@media (prefers-reduced-motion:reduce){.quito .nyb{animation:none;opacity:.8}}
